@@ -3,8 +3,6 @@ name: CMS draft cron (GitHub-hosted)
 on:
   schedule:
     # After Notion producers and the existing WeChat delivery windows.
-    - cron: '15 19 * * *'
-      timezone: Asia/Shanghai
     # Overseas: approved Notion serials only, at most one unpublished CMS draft per day.
     - cron: '30 7 * * *'
       timezone: Asia/Shanghai
@@ -14,7 +12,7 @@ on:
         description: CMS column
         type: choice
         required: true
-        options: [producthunt, overseas]
+        options: [overseas]
       mode:
         description: Read-only check or write an unpublished CMS draft
         type: choice
@@ -47,7 +45,7 @@ jobs:
       CMS_INGEST_URL: https://cms.qjai.org/api/ingest
       CMS_ENABLE_DRAFTS: 'true'
       CMS_X_ENABLED: 'false'
-      CMS_PRODUCTHUNT_ENABLED: 'true'
+      CMS_PRODUCTHUNT_ENABLED: 'false'
       CMS_TRUSTMRR_ENABLED: 'false'
       CMS_OVERSEAS_ENABLED: ${{ vars.CMS_OVERSEAS_ENABLED == 'true' }}
       SCHEDULE: ${{ github.event.schedule }}
@@ -70,14 +68,13 @@ jobs:
           set -euo pipefail
           if [[ "$EVENT" == "schedule" ]]; then
             case "$SCHEDULE" in
-              '15 19 * * *') profile=producthunt ;;
               '30 7 * * *') profile=overseas ;;
               *) echo 'Unknown cron expression' >&2; exit 2 ;;
             esac
             mode=run
           else
             case "$MANUAL_PROFILE" in
-              producthunt|overseas) profile="$MANUAL_PROFILE" ;;
+              overseas) profile="$MANUAL_PROFILE" ;;
               *) echo 'Invalid manual profile' >&2; exit 2 ;;
             esac
             case "$MANUAL_MODE" in
